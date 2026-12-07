@@ -1,0 +1,10 @@
+<article class="carnet">
+  <div class="carnet__banda">{{ silabo.codigo|default:"SIN CÓDIGO" }}{% if silabo.semestre %} <span>SEM {{ silabo.semestre }}</span>{% endif %}</div>
+  <div class="carnet__cuerpo">
+    <p class="carnet__nombre">{{ silabo.asignatura }}</p>
+    <p class="carnet__datos"><span>{{ silabo.horas_acd }} h ACD</span><span>{{ silabo.unidades|length }} unidad{{ silabo.unidades|length|pluralize:"es" }}</span></p>
+    <div class="carnet__horas" role="img" aria-label="Horas por unidad: {% for unidad in silabo.unidades %}{{ unidad.horas_acd }}{% if not forloop.last %}, {% endif %}{% endfor %}">
+      {% for unidad in silabo.unidades %}<i style="flex:{{ unidad.horas_acd }}"></i>{% endfor %}
+    </div>
+  </div>
+</article>

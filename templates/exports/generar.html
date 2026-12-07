@@ -1,43 +1,106 @@
 {% extends "base.html" %}
 {% block titulo %}Generar calendario{% endblock %}
 {% block contenido %}
-  <section class="pagina-formulario papel">
-    <div class="contenedor">
-      <div class="hoja">
-        <div class="hoja__titulo">
-          <h1>Generar calendario</h1>
-          <p class="hoja__bajada">
-            Sube el calendario académico del periodo y los sílabos de tus materias. Antes de
-            descargar verás cada evento.
-          </p>
+  <div class="flujo">
+    {% include "exports/_pasos.html" with paso=1 pie="Nada llega a tu calendario hasta que descargues el archivo." %}
+    <div class="area">
+      <div class="area__cab">
+        <div>
+          <h1>Sube tus documentos</h1>
+          <p>El calendario académico del periodo y un sílabo por materia, en PDF. Antes de descargar verás cada evento.</p>
         </div>
-        {% for mensaje in messages %}
-          <p class="mensaje">{{ mensaje }}</p>
-        {% endfor %}
-        <form method="post" enctype="multipart/form-data" class="formulario">
-          {% csrf_token %}
-          {% for campo in form %}
-            {% if campo.name == "dias_repaso" %}
-              <div class="campo">
-                <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
-                <input id="{{ campo.id_for_label }}" name="{{ campo.html_name }}" type="number" min="1" max="21" value="{{ campo.value|default_if_none:7 }}" required aria-describedby="ayuda-{{ campo.name }}">
-                <p class="ayuda" id="ayuda-{{ campo.name }}">El recordatorio para repasar llega esta cantidad de días antes de cada semana de exámenes.</p>
-                {% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}
-              </div>
-            {% else %}
-              <div class="zona-archivo{% if campo.errors %} zona-archivo--error{% endif %}">
-                <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
-                <p class="ayuda" id="ayuda-{{ campo.name }}">{{ campo.help_text }}</p>
-                <input id="{{ campo.id_for_label }}" name="{{ campo.html_name }}" type="file" accept="application/pdf"{% if campo.name == "silabos" %} multiple{% endif %}{% if campo.field.required %} required{% endif %} aria-describedby="ayuda-{{ campo.name }}">
-                {% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}
-              </div>
-            {% endif %}
-          {% endfor %}
-          <div class="formulario__pie">
-            <button class="boton" type="submit">Generar calendario</button>
-          </div>
-        </form>
       </div>
+
+      {% if messages %}
+        <div class="mensajes">
+          {% for mensaje in messages %}
+            <p class="aviso aviso--info"><svg class="icono"><use href="#i-info"/></svg><span>{{ mensaje }}</span></p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data" class="columnas" id="form-generar">
+        {% csrf_token %}
+        <div class="subida">
+          {% with campo=form.calendario %}
+            <div>
+              <p class="seccion-titulo"><svg class="icono"><use href="#i-cal"/></svg>{{ campo.label }}</p>
+              <div class="zona{% if campo.errors %} zona--error{% endif %}">
+                <svg class="icono" aria-hidden="true"><use href="#i-subir"/></svg>
+                <label class="zona__titulo" for="{{ campo.id_for_label }}">Elige el PDF del calendario o arrástralo aquí</label>
+                <p class="zona__ayuda" id="ayuda-{{ campo.name }}">{{ campo.help_text }}</p>
+                <input id="{{ campo.id_for_label }}" name="{{ campo.html_name }}" type="file" accept="application/pdf" required aria-describedby="ayuda-{{ campo.name }}{% if campo.errors %} error-{{ campo.name }}{% endif %}" data-lista="lista-{{ campo.name }}">
+              </div>
+              {% for error in campo.errors %}<p class="error" id="error-{{ campo.name }}">{{ error }}</p>{% endfor %}
+              <ul class="archivos" id="lista-{{ campo.name }}" aria-live="polite"></ul>
+            </div>
+          {% endwith %}
+
+          {% with campo=form.silabos %}
+            <div>
+              <p class="seccion-titulo"><svg class="icono"><use href="#i-pdf"/></svg>{{ campo.label }}</p>
+              <div class="zona{% if campo.errors %} zona--error{% endif %}">
+                <svg class="icono" aria-hidden="true"><use href="#i-subir"/></svg>
+                <label class="zona__titulo" for="{{ campo.id_for_label }}">Elige tus sílabos o arrástralos aquí</label>
+                <p class="zona__ayuda" id="ayuda-{{ campo.name }}">{{ campo.help_text }} Cada sílabo se convierte en el carnet de su materia.</p>
+                <input id="{{ campo.id_for_label }}" name="{{ campo.html_name }}" type="file" accept="application/pdf" multiple aria-describedby="ayuda-{{ campo.name }}{% if campo.errors %} error-{{ campo.name }}{% endif %}" data-lista="lista-{{ campo.name }}">
+              </div>
+              {% for error in campo.errors %}<p class="error" id="error-{{ campo.name }}">{{ error }}</p>{% endfor %}
+              <ul class="archivos" id="lista-{{ campo.name }}" aria-live="polite"></ul>
+            </div>
+          {% endwith %}
+        </div>
+
+        <div class="lateral">
+          {% with campo=form.dias_repaso %}
+            <section class="mod">
+              <h2 class="mod__pest">Recordatorio de repaso</h2>
+              <div class="mod__cuerpo campo{% if campo.errors %} campo--error{% endif %}">
+                <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                <input id="{{ campo.id_for_label }}" name="{{ campo.html_name }}" type="number" inputmode="numeric" min="1" max="21" value="{{ campo.value|default_if_none:7 }}" required aria-describedby="ayuda-{{ campo.name }}">
+                <p class="ayuda" id="ayuda-{{ campo.name }}">El aviso llega esta cantidad de días antes de cada semana de exámenes, con los temas de las unidades que entran.</p>
+                {% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}
+              </div>
+            </section>
+          {% endwith %}
+          <section class="mod">
+            <h2 class="mod__pest">Lo que vas a revisar</h2>
+            <div class="mod__cuerpo">
+              <ul class="lista-suave">
+                <li>Exámenes, feriados y fin de periodo del calendario UG</li>
+                <li>Inicio estimado de cada unidad, con borde punteado</li>
+                <li>Repasos con la lista de temas</li>
+              </ul>
+            </div>
+          </section>
+          <button class="boton boton--grande boton--ancho" type="submit" data-enviando="Leyendo los PDF…">Generar vista previa</button>
+        </div>
+      </form>
     </div>
-  </section>
+  </div>
+
+  <script>
+    {
+      const formulario = document.getElementById("form-generar");
+      const tamano = (bytes) => bytes < 1048576 ? Math.round(bytes / 1024) + " KB" : (bytes / 1048576).toFixed(1) + " MB";
+      for (const entrada of formulario.querySelectorAll("input[type=file]")) {
+        entrada.addEventListener("change", () => {
+          const lista = document.getElementById(entrada.dataset.lista);
+          lista.replaceChildren();
+          for (const archivo of entrada.files) {
+            const item = document.createElement("li");
+            item.innerHTML = '<svg class="icono" aria-hidden="true"><use href="#i-pdf"/></svg><span><b></b><small></small></span>';
+            item.querySelector("b").textContent = archivo.name;
+            item.querySelector("small").textContent = tamano(archivo.size);
+            lista.appendChild(item);
+          }
+        });
+      }
+      formulario.addEventListener("submit", () => {
+        const boton = formulario.querySelector("button[type=submit]");
+        boton.disabled = true;
+        boton.textContent = boton.dataset.enviando;
+      });
+    }
+  </script>
 {% endblock %}

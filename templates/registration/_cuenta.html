@@ -1,0 +1,40 @@
+<section class="cuenta">
+  <div class="cuenta__tarjeta">
+    <div class="cuenta__panel">
+      <p class="lema">Entra para armar tu calendario del semestre</p>
+      <ul>
+        <li><svg class="icono"><use href="#i-ok"/></svg>Exámenes y feriados del calendario UG</li>
+        <li><svg class="icono"><use href="#i-ok"/></svg>Unidades estimadas de cada sílabo</li>
+        <li><svg class="icono"><use href="#i-ok"/></svg>Repasos antes de cada parcial</li>
+      </ul>
+    </div>
+    <form method="post" class="cuenta__form" novalidate>
+      {% csrf_token %}
+      <nav class="cuenta__pestanas" aria-label="Cuenta">
+        {% if modo == "login" %}
+          <span aria-current="page">Iniciar sesión</span><a href="{% url 'registro' %}">Crear cuenta</a>
+        {% else %}
+          <a href="{% url 'login' %}">Iniciar sesión</a><span aria-current="page">Crear cuenta</span>
+        {% endif %}
+      </nav>
+      <h1>{{ titulo }}</h1>
+      {% if form.non_field_errors %}
+        <div class="aviso aviso--error" role="alert">
+          <svg class="icono"><use href="#i-alerta"/></svg>
+          <div>{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+        </div>
+      {% endif %}
+      {% for campo in form %}
+        <div class="campo{% if campo.errors %} campo--error{% endif %}">
+          <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+          {{ campo }}
+          {% if campo.help_text %}<div class="ayuda">{{ campo.help_text|safe }}</div>{% endif %}
+          {% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <button class="boton boton--grande" type="submit">{{ boton }}</button>
+      <p class="cuenta__otra">{% if modo == "login" %}¿No tienes cuenta? <a href="{% url 'registro' %}">Crear cuenta</a>{% else %}¿Ya tienes cuenta? <a href="{% url 'login' %}">Iniciar sesión</a>{% endif %}</p>
+    </form>
+  </div>
+</section>

@@ -4,7 +4,13 @@ from pathlib import Path
 import pytest
 
 from apps.exports.ics import generar_ics
-from apps.exports.semana import EventoSemana, leer_eventos, semana_destacada
+from apps.exports.semana import (
+    EventoSemana,
+    carnets_de_ejemplo,
+    leer_eventos,
+    semana_destacada,
+    semanas_del_plan,
+)
 from extractor.calendario import extraer_calendario
 from extractor.planificacion import planificar
 
@@ -58,3 +64,24 @@ def test_usa_la_ultima_semana_cuando_el_periodo_termino():
 
 def test_sin_eventos_no_hay_semana():
     assert semana_destacada([], hoy=date(2026, 11, 19)) is None
+
+
+def test_semanas_del_plan_separa_franjas_y_eventos_largos():
+    plan = planificar(extraer_calendario(CALENDARIO), [])
+    semanas, largos = semanas_del_plan(plan.eventos, hoy=date(2026, 11, 30))
+
+    assert all((e.fin - e.inicio).days + 1 > 21 for e in largos)
+    actual = next(s for s in semanas if s.es_actual)
+    assert actual.lunes == date(2026, 11, 30)
+    examen = next(f for f in actual.franjas if f.evento.titulo == "Exámenes del primer parcial")
+    assert (examen.desde, examen.hasta) == (1, 7)
+    assert all(e.inicio == e.fin for d in actual.dias for e in d.eventos)
+    assert actual.fila_dias == len(actual.franjas) + 2
+
+
+def test_semanas_del_plan_sin_eventos():
+    assert semanas_del_plan([], hoy=date(2026, 11, 30)) == ([], [])
+
+
+def test_carnets_de_ejemplo_suman_las_horas_del_analisis():
+    assert [c.horas_acd for c in carnets_de_ejemplo()] == [48, 48, 48]

@@ -2,9 +2,11 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
+from django.utils import timezone
 from django.utils.text import slugify
 
 from .forms import GenerarCalendarioForm
+from .semana import semanas_del_plan
 from .services import ArchivoIlegible, generar_planificacion
 
 CLAVE_ICS = "calendario_ics"
@@ -26,7 +28,16 @@ def generar_calendario(request):
         else:
             request.session[CLAVE_ICS] = contenido.decode("utf-8")
             request.session[CLAVE_NOMBRE] = f"calendario-{slugify(plan.periodo)}.ics"
-            return render(request, "exports/resultado.html", {"plan": plan})
+            hoy = timezone.localdate()
+            semanas, largos = semanas_del_plan(plan.eventos, hoy)
+            contexto = {
+                "plan": plan,
+                "semanas": semanas,
+                "largos": largos,
+                "hoy": hoy,
+                "pendientes": len(plan.omitidos) + len(plan.advertencias),
+            }
+            return render(request, "exports/resultado.html", contexto)
     return render(request, "exports/generar.html", {"form": form})
 
 

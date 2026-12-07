@@ -60,6 +60,7 @@ class Parcial:
 class Planificacion:
     periodo: str
     eventos: list[EventoCalendario] = field(default_factory=list)
+    silabos: list[SilaboExtraido] = field(default_factory=list)
     omitidos: list[EventoAcademico] = field(default_factory=list)
     advertencias: list[str] = field(default_factory=list)
 
@@ -69,7 +70,7 @@ def planificar(
     silabos: list[SilaboExtraido],
     dias_repaso: int = DIAS_DE_REPASO,
 ) -> Planificacion:
-    plan = Planificacion(periodo=calendario.nombre)
+    plan = Planificacion(periodo=calendario.nombre, silabos=list(silabos))
     parciales = _parciales(calendario)
     if not parciales:
         plan.advertencias.append(
