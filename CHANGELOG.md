@@ -18,6 +18,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 - Pantalla para subir el calendario y los sílabos, con vista previa, y comando `generar_calendario`.
 - Medición de precisión del extractor de calendarios en CI.
 - Nueva interfaz con la paleta del proyecto: portada pública, semana destacada del calendario generado y formularios rediseñados.
+- Interfaz «Carnet estudiantil» en azules UG: cada materia como carnet con sus horas ACD, semanas con franjas para eventos de varios días, pasos guiados al generar y agenda por día en el celular.
+- `DESIGN.md`, `PRODUCT.md` y la página de propuesta en `docs/propuesta-ui/`.
 
 ### Eliminado
 

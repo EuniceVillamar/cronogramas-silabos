@@ -1,59 +1,125 @@
 {% extends "base.html" %}
 {% block titulo %}Calendario {{ plan.periodo }}{% endblock %}
 {% block contenido %}
-  <section class="resultado papel">
-    <div class="contenedor">
-      <div class="resultado__cabecera">
+  <div class="flujo">
+    {% include "exports/_pasos.html" with paso=2 pie=plan.periodo %}
+    <div class="area">
+      <div class="area__cab">
         <div>
           <h1>Calendario {{ plan.periodo }}</h1>
-          <p>{{ plan.eventos|length }} eventos listos. Revísalos antes de importarlos.</p>
+          <p>{{ plan.eventos|length }} eventos listos. Sólido: calendario académico. Punteado: estimado por horas del sílabo.</p>
         </div>
-        <div class="resultado__acciones">
+        <div class="area__acciones">
           <a class="boton boton--claro" href="{% url 'generar_calendario' %}">Generar otro</a>
-          <a class="boton" href="{% url 'descargar_calendario' %}">Descargar .ics</a>
+          <a class="boton" href="{% url 'descargar_calendario' %}"><svg class="icono"><use href="#i-bajar"/></svg>Descargar .ics</a>
         </div>
       </div>
 
-      {% if plan.omitidos or plan.advertencias %}
-        <section class="nota-pegada" aria-labelledby="titulo-revisar">
-          <h2 id="titulo-revisar">Revisa esto</h2>
-          <ul>
-            {% for evento in plan.omitidos %}
-              <li>No se incluyó “{{ evento.descripcion }}” ({{ evento.texto_fecha }}): {{ evento.advertencia }}</li>
-            {% endfor %}
-            {% for aviso in plan.advertencias %}
-              <li>{{ aviso }}</li>
-            {% endfor %}
-          </ul>
-        </section>
-      {% endif %}
+      <div class="columnas">
+        <div class="semanas">
+          {% if largos %}
+            <section class="mod" aria-labelledby="titulo-largos">
+              <h2 class="mod__pest" id="titulo-largos">Durante todo el periodo</h2>
+              <div class="mod__cuerpo largos">
+                {% for evento in largos %}
+                  <p class="ev ev--{{ evento.categoria|slugify }}"><span class="ev__tipo">{{ evento.inicio|date:"j M" }} – {{ evento.fin|date:"j M Y" }}</span>{{ evento.titulo }}</p>
+                {% endfor %}
+              </div>
+            </section>
+          {% endif %}
 
-      <div class="hoja">
-        <div class="agenda">
-          <table>
-            <thead>
-              <tr><th scope="col">Fecha</th><th scope="col">Evento</th><th scope="col">Tipo</th><th scope="col">Aviso</th></tr>
-            </thead>
-            <tbody>
-              {% for evento in plan.eventos %}
-                <tr>
-                  <td class="agenda__fecha">
-                    {{ evento.rango.inicio|date:"d/m/Y" }}{% if evento.rango.dias > 1 %} – {{ evento.rango.fin|date:"d/m/Y" }}{% endif %}
-                  </td>
-                  <td>
-                    <details>
-                      <summary>{{ evento.titulo }}</summary>
-                      <p class="agenda__detalle">{{ evento.descripcion }}</p>
-                    </details>
-                  </td>
-                  <td><span class="chip chip--{{ evento.categoria|slugify }}">{{ evento.categoria }}</span></td>
-                  <td>{% if evento.recordatorio is not None %}Sí{% endif %}</td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
+          {% for semana in semanas %}
+            <section class="mod" aria-labelledby="semana-{{ forloop.counter }}">
+              <h2 class="mod__pest" id="semana-{{ forloop.counter }}">
+                Semana del {{ semana.lunes|date:"j \d\e F" }}
+                {% if semana.es_actual %}<em><span class="hoy-tag">Esta semana</span></em>{% endif %}
+              </h2>
+              <div class="semana semana--plan">
+                {% for dia in semana.dias %}
+                  <div class="dia dia--cabecera{% if dia.fecha == hoy %} dia--hoy{% endif %}" style="grid-column:{{ forloop.counter }}" aria-hidden="true">
+                    <p class="dia__fecha"><span class="dia__num">{{ dia.fecha|date:"j" }}</span><span class="dia__nombre">{% if dia.fecha == hoy %}<span class="hoy-tag">Hoy</span>{% endif %}{{ dia.nombre }}</span></p>
+                  </div>
+                {% endfor %}
+                {% for franja in semana.franjas %}
+                  <p class="ev franja ev--{{ franja.evento.categoria|slugify }}" style="grid-column:{{ franja.desde }} / {{ franja.hasta }}">
+                    <span class="ev__tipo">{{ franja.evento.categoria }}<span class="franja__fechas"> · {{ franja.texto_fechas }}</span></span>
+                    {{ franja.evento.titulo }}
+                  </p>
+                {% endfor %}
+                {% for dia in semana.dias %}
+                  <div class="dia dia--cuerpo{% if dia.fecha == hoy %} dia--hoy{% endif %}{% if not dia.eventos %} dia--vacio{% endif %}" style="grid-column:{{ forloop.counter }};grid-row:{{ semana.fila_dias }}">
+                    <p class="dia__fecha"><span class="dia__num">{{ dia.fecha|date:"j" }}</span><span class="dia__nombre">{% if dia.fecha == hoy %}<span class="hoy-tag">Hoy</span>{% endif %}{{ dia.nombre }}</span></p>
+                    <div class="dia__eventos">
+                      {% for evento in dia.eventos %}
+                        <p class="ev ev--{{ evento.categoria|slugify }}"><span class="ev__tipo">{{ evento.categoria }}{% if evento.categoria == "Unidad" %} · estimado{% endif %}</span>{{ evento.titulo }}</p>
+                      {% endfor %}
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </section>
+          {% empty %}
+            <p class="aviso aviso--info"><svg class="icono"><use href="#i-info"/></svg><span>No hay eventos con fecha para mostrar por semanas.</span></p>
+          {% endfor %}
+
+          <section class="mod">
+            <details class="lista-completa">
+              <summary>Ver todos los eventos como lista, con su descripción</summary>
+              <div class="tabla">
+                <table>
+                  <thead>
+                    <tr><th scope="col">Fecha</th><th scope="col">Evento</th><th scope="col">Tipo</th><th scope="col">Aviso</th></tr>
+                  </thead>
+                  <tbody>
+                    {% for evento in plan.eventos %}
+                      <tr>
+                        <td class="tabla__fecha">{{ evento.rango.inicio|date:"d/m/Y" }}{% if evento.rango.dias > 1 %} – {{ evento.rango.fin|date:"d/m/Y" }}{% endif %}</td>
+                        <td><details><summary>{{ evento.titulo }}</summary><p>{{ evento.descripcion }}</p></details></td>
+                        <td><span class="etiqueta-tipo ev--{{ evento.categoria|slugify }}">{{ evento.categoria }}</span></td>
+                        <td>{% if evento.recordatorio is not None %}Sí{% endif %}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+            <div class="leyenda">
+              <span><i class="l-oficial"></i>Calendario UG y repasos</span>
+              <span><i class="l-estimado"></i>Estimado por horas ACD</span>
+              <span><i class="l-tema"></i>Plan de evaluación</span>
+              <span><i class="l-hoy"></i>Hoy</span>
+            </div>
+          </section>
         </div>
+
+        <aside class="lateral" aria-label="Avisos y materias">
+          {% if plan.omitidos or plan.advertencias %}
+            <section class="aviso" aria-labelledby="titulo-revisar">
+              <svg class="icono"><use href="#i-alerta"/></svg>
+              <div>
+                <strong id="titulo-revisar">{{ pendientes }} cosa{{ pendientes|pluralize }} para revisar</strong>
+                <ul>
+                  {% for evento in plan.omitidos %}
+                    <li>No se incluyó «{{ evento.descripcion }}» ({{ evento.texto_fecha }}): {{ evento.advertencia }}</li>
+                  {% endfor %}
+                  {% for aviso in plan.advertencias %}
+                    <li>{{ aviso }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </section>
+          {% endif %}
+          {% for silabo in plan.silabos %}
+            {% include "core/_carnet.html" %}
+          {% empty %}
+            <p class="aviso aviso--info"><svg class="icono"><use href="#i-info"/></svg><span>Sin sílabos: el calendario tiene solo las fechas de la universidad.</span></p>
+          {% endfor %}
+        </aside>
+      </div>
+
+      <div class="descarga-fija">
+        <a class="boton boton--grande boton--ancho" href="{% url 'descargar_calendario' %}"><svg class="icono"><use href="#i-bajar"/></svg>Descargar .ics</a>
       </div>
     </div>
-  </section>
+  </div>
 {% endblock %}

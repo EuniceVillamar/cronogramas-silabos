@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta de interfaz · Carnet estudiantil · cronogramas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --marino:#0B2A5B; --marino-2:#163B78; --azul:#1D4FA3; --azul-hover:#173F84; --azul-claro:#7FA3DE;
+  --cielo:#E9EFF8; --cielo-2:#F5F8FD; --linea:#C9D6EA; --tinta:#0E1B33; --suave:#4A5B78;
+  --oro:#F2B705; --ambar-fondo:#FFF6DB; --ambar-borde:#E2BE4E; --ambar-tinta:#5E4500;
+  --error:#B3261E; --error-fondo:#FDECEA; --ok:#1E6B45; --ok-fondo:#E6F4EC;
+  --sans:"Archivo","Segoe UI",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --r:10px; --sombra:0 2px 6px rgba(11,42,91,.08),0 8px 24px rgba(11,42,91,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--cielo);color:var(--tinta);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+::selection{background:var(--azul);color:#fff}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px;border-radius:4px}
+.doc-cab :focus-visible{outline-color:#fff}
+a{color:var(--azul);text-underline-offset:3px}
+h1,h2,h3{margin:0;text-wrap:balance}
+p{margin:0}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-thumb{background:var(--azul-claro);border-radius:8px;border:3px solid var(--cielo)}::-webkit-scrollbar-track{background:var(--cielo)}
+
+/* ---------- Documento de propuesta ---------- */
+.doc-cab{position:sticky;top:0;z-index:10;background:var(--marino);color:#fff}
+.doc-cab .in{max-width:1320px;margin:0 auto;padding:14px 32px;display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.doc-marca{font:800 20px/1.35 var(--sans);letter-spacing:-.02em}
+.doc-marca span{font-weight:500;color:#AFC3E6;margin-left:8px;letter-spacing:0;font-size:15px}
+.doc-nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.doc-nav a{color:#D6E1F4;text-decoration:none;font-weight:600;font-size:14px;padding:7px 12px;border-radius:7px}
+.doc-nav a:hover{background:var(--marino-2);color:#fff}
+.doc{max-width:1320px;margin:0 auto;padding:0 32px 80px}
+.intro{padding:56px 0 40px;display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:end}
+.intro h1{font:800 clamp(2rem,4vw,3.25rem)/1.05 var(--sans);letter-spacing:-.035em;color:var(--marino)}
+.intro p{color:var(--suave);font-size:17px;max-width:62ch}
+.intro .datos{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--linea);border-radius:999px;padding:5px 12px;font-size:13.5px;font-weight:600;color:var(--suave)}
+.bloque{padding:56px 0 8px;border-top:1px solid var(--linea)}
+.bloque-cab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:40px;margin-bottom:28px;align-items:start}
+.bloque-cab h2{font:800 30px/1.1 var(--sans);letter-spacing:-.03em;color:var(--marino)}
+.bloque-cab p{color:var(--suave);max-width:68ch}
+.bloque-cab ul{margin:10px 0 0;padding-left:20px;color:var(--suave)}
+.bloque-cab li{margin:4px 0}
+.marco{position:relative;width:100%;overflow:hidden;border-radius:14px;box-shadow:0 10px 40px rgba(11,42,91,.18);background:#fff}
+.marco>.lienzo{position:absolute;top:0;left:0;transform-origin:0 0}
+.marco.desliza{overflow-x:auto;overflow-y:hidden}
+.marco>.sizer{height:1px}
+.desliza-nota{display:none;font-size:13px;color:var(--suave);margin:8px 2px 0}
+.telefonos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.telefono{border-radius:34px;padding:10px;background:#0A1C3D;box-shadow:0 12px 40px rgba(11,42,91,.25)}
+.telefono .marco{border-radius:26px;box-shadow:none}
+.telefono figcaption{color:#fff;text-align:center;font-weight:600;font-size:14px;padding:10px 0 4px}
+
+/* ---------- Sistema ---------- */
+.sistema{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px}
+.caja{background:#fff;border:1px solid var(--linea);border-radius:var(--r);overflow:hidden}
+.caja>.pest{padding:9px 16px;border-bottom:1px solid var(--linea);font:700 13px var(--sans);color:var(--marino);display:flex;align-items:center;gap:8px}
+.caja>.cont{padding:18px 16px}
+.colores{grid-column:span 7}.tipos{grid-column:span 5}.comp{grid-column:span 12}
+.muestras{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.muestra{font-size:13px}
+.muestra i{border-radius:6px}
+.muestra i{display:block;height:58px}
+.muestra div{padding:8px 10px}.muestra b{display:block;font-size:13.5px}.muestra code{font:500 12px var(--mono);color:var(--suave)}
+.esp-1{font:800 44px/1 var(--sans);letter-spacing:-.04em;color:var(--marino)}
+.esp-2{font:700 22px/1.2 var(--sans);letter-spacing:-.02em;margin-top:12px}
+.esp-3{color:var(--suave);margin-top:6px;max-width:44ch}
+.esp-4{font:700 14px var(--mono);letter-spacing:.06em;color:var(--marino);margin-top:14px;background:var(--cielo);display:inline-block;padding:4px 8px;border-radius:6px}
+.esp-nota{font-size:13px;color:var(--suave);margin-top:14px;border-top:1px solid var(--linea);padding-top:10px}
+.comps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;align-items:start}
+.comps h3{font:700 14px var(--sans);color:var(--suave);margin-bottom:10px}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ---------- Componentes (compartidos por las pantallas) ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 15px var(--sans);border-radius:8px;padding:11px 18px;border:2px solid transparent;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn-p{background:var(--azul);color:#fff}.btn-p:hover{background:var(--azul-hover)}
+.btn-s{background:#fff;color:var(--marino);border-color:var(--linea)}.btn-s:hover{border-color:var(--azul)}
+.btn-d{background:#DCE3EE;color:#7B8AA3;cursor:not-allowed}
+.btn-g{padding:14px 22px;font-size:16px}
+.carnet{background:#fff;border:1px solid var(--linea);border-radius:12px;overflow:hidden;box-shadow:var(--sombra)}
+.carnet .banda{background:var(--marino);color:#fff;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;font:700 13px var(--mono);letter-spacing:.06em}
+.carnet .banda span{color:var(--oro)}
+.carnet .cuerpo{padding:10px 14px 13px}
+.carnet .t{margin:0;font:700 16px/1.25 var(--sans)}
+.carnet .datos{display:flex;gap:14px;font-size:12.5px;color:var(--suave);margin:3px 0 8px}
+.carnet .horas{display:flex;gap:3px;height:10px}
+.carnet .horas i{background:var(--azul);border-radius:2px}.carnet .horas i:nth-child(even){background:var(--azul-claro)}
+.carnet.mal .banda{background:#55647D}
+.carnet .estado{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;margin-top:8px}
+.ok{color:var(--ok)}.err{color:var(--error)}
+.ev{border-radius:7px;padding:7px 9px;font-size:13px;line-height:1.3}
+.ev code{display:block;font:700 10.5px var(--mono);letter-spacing:0;opacity:.85;margin-bottom:2px}
+.ev.of{background:var(--marino);color:#fff}
+.ev.es{border:2px dashed var(--azul);color:var(--azul);background:#fff;padding:5px 7px}
+.ev.te{background:var(--cielo);color:var(--marino)}
+.ev.ex{background:var(--marino);color:#fff;font-weight:600}
+.ev.ex code{color:#AFC3E6}
+.aviso{background:var(--ambar-fondo);border:1px solid var(--ambar-borde);border-radius:var(--r);padding:12px 14px;font-size:13.5px;color:#3D2E00;display:flex;gap:10px}
+.aviso b{display:block;color:var(--ambar-tinta)}
+.aviso .i{color:#9A6B00;margin-top:2px}
+.campo label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.campo input,.campo select{width:100%;font:500 15px var(--sans);color:var(--tinta);padding:11px 12px;border:1.5px solid var(--linea);border-radius:8px;background:#fff}
+.campo input:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 3px rgba(29,79,163,.18)}
+.campo .ayuda{font-size:13px;color:var(--suave);margin-top:5px}
+.campo.error input{border-color:var(--error)}
+.campo.error .ayuda{color:var(--error);font-weight:600}
+.leyenda{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--suave)}
+.leyenda i{display:inline-block;width:22px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+
+/* ---------- Pantalla de escritorio (1280 x 800) ---------- */
+.app{width:1280px;height:800px;background:var(--cielo);display:grid;grid-template-columns:224px 1fr;overflow:hidden;font-size:15px}
+.riel{background:var(--marino);color:#fff;padding:24px 18px;display:flex;flex-direction:column;gap:26px}
+.riel .m{font:800 20px var(--sans);letter-spacing:-.02em}.riel .m small{display:block;font:500 12px var(--sans);color:#AFC3E6;letter-spacing:0}
+.pasos{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.pasos li{display:flex;gap:11px;align-items:center;padding:9px 11px;border-radius:8px;color:#C8D6EE;font-weight:600;font-size:14.5px}
+.pasos b{width:26px;height:26px;border-radius:50%;border:2px solid #6F8FC6;display:grid;place-items:center;font:700 12.5px var(--mono)}
+.pasos .hecho b{background:#9FB7DE;border-color:#9FB7DE;color:var(--marino)}
+.pasos .activo{background:#fff;color:var(--marino)}.pasos .activo b{background:var(--oro);border-color:var(--oro);color:var(--marino)}
+.riel .pie{margin-top:auto;font-size:13px;color:#AFC3E6;line-height:1.5}
+.riel .user{display:flex;align-items:center;gap:10px;border-top:1px solid #29487F;padding-top:14px;font-size:14px}
+.riel .user i{width:30px;height:30px;border-radius:50%;background:#29487F;display:grid;place-items:center;font:700 12px var(--sans);font-style:normal}
+.area{padding:22px 26px;display:flex;flex-direction:column;gap:16px;min-width:0;min-height:0}
+.cab{display:flex;align-items:center;gap:16px}
+.cab .tt{font:800 27px/1.1 var(--sans);letter-spacing:-.025em;color:var(--marino)}
+.cab p{color:var(--suave);font-size:14.5px;margin-top:3px}
+.tabs{margin-left:auto;display:flex;background:#fff;border:1px solid var(--linea);border-radius:8px;padding:3px}
+.tabs span{padding:6px 14px;border-radius:6px;font-weight:600;color:var(--suave);font-size:14px}.tabs .on{background:var(--marino);color:#fff}
+.mod{background:#fff;border:1px solid var(--linea);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.mod>.pest{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--linea);font:700 13px var(--sans);color:var(--marino);background:var(--cielo-2)}
+.mod>.pest em{font-style:normal;margin-left:auto;font-weight:500;color:var(--suave)}
+.semana{display:grid;grid-template-columns:repeat(6,1fr)}
+.semana+.pest{border-top:1px solid var(--linea)}
+.dia{border-right:1px solid var(--linea);padding:10px 9px;display:flex;flex-direction:column;gap:6px;min-height:236px;min-width:0}.dia:last-child{border-right:0}
+.num{font:800 34px/1 var(--sans);letter-spacing:-.04em;color:var(--marino);font-variant-numeric:tabular-nums}
+.num small{display:block;font:700 11px var(--sans);letter-spacing:.05em;color:var(--suave);text-transform:uppercase;margin-top:3px}
+.dia.hoy{background:var(--cielo-2)}
+.libre{font-size:13px;color:var(--suave)}
+.franja-ex{grid-column:1/6;margin:0 9px 10px;border-radius:7px;background:var(--marino);color:#fff;padding:7px 10px;font-size:13px;display:flex;gap:8px;align-items:center;font-weight:600;align-self:start;grid-row:2}
+.franja-ex code{font:700 11px var(--mono);color:#AFC3E6}
+.hoy-tag{display:inline-block;background:var(--oro);color:var(--marino);border-radius:4px;padding:1px 6px;margin-right:5px;letter-spacing:.04em}
+.semana.alto{grid-template-rows:74px 1fr}.semana.alto>.dia{grid-row:1/span 2;min-height:0}.semana.alto>.dia:nth-child(1){grid-column:1}.semana.alto>.dia:nth-child(2){grid-column:2}.semana.alto>.dia:nth-child(3){grid-column:3}.semana.alto>.dia:nth-child(4){grid-column:4}.semana.alto>.dia:nth-child(5){grid-column:5}.semana.alto>.dia:nth-child(6){grid-column:6}.semana.alto>.franja-ex{position:relative;z-index:1}
+.lado{display:flex;flex-direction:column;gap:12px;min-height:0}
+.semana.estira{flex:1}.semana.estira>.dia{min-height:0}
+
+@media (max-width:1000px){
+  .doc{padding:0 20px 64px}
+  .doc-cab .in{padding:12px 20px;gap:10px}
+  .doc-nav{margin-left:-12px;flex-wrap:wrap;width:100%}
+  .intro,.bloque-cab{grid-template-columns:1fr;gap:16px}
+  .intro{padding:36px 0 28px}
+  .sistema{display:flex;flex-direction:column}
+  .muestras{grid-template-columns:repeat(2,1fr)}
+  .comps{grid-template-columns:1fr 1fr}
+  .telefonos{grid-template-columns:1fr;max-width:380px;margin:0 auto}
+  .bloque{padding-top:40px}
+  .bloque-cab h2{font-size:26px}
+}
+@media (max-width:560px){
+  .doc-marca span{display:block;margin:2px 0 0}
+  .comps{grid-template-columns:1fr}
+  .esp-1{font-size:34px}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-subir" viewBox="0 0 24 24"><path d="M12 15V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></symbol>
+  <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9.5"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5"/><path d="M12 17.6v.1"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<header class="doc-cab">
+  <div class="in">
+    <div class="doc-marca">cronogramas<span>Propuesta de interfaz · Carnet estudiantil</span></div>
+    <nav class="doc-nav" aria-label="Secciones de la propuesta">
+      <a href="#sistema">Sistema</a><a href="#portada">Portada</a><a href="#ingresar">Ingresar</a><a href="#subir">Subir</a><a href="#revisar">Revisar</a><a href="#celular">Celular</a>
+    </nav>
+  </div>
+</header>
+
+<main class="doc">
+  <section class="intro">
+    <div>
+      <h1>Cada materia, una credencial</h1>
+    </div>
+    <div>
+      <p>El estudiante ve sus materias como carnets: el código del sílabo, sus horas ACD y una barra con lo que pesa cada unidad. En todas las pantallas, lo que sale del calendario académico va en azul marino sólido y lo estimado por horas va con borde punteado.</p>
+      <div class="datos"><span class="chip">Datos de ejemplo: CII 2026-2027</span><span class="chip">Proyecto estudiantil, sin logo oficial UG</span></div>
+    </div>
+  </section>
+
+  <!-- SISTEMA -->
+  <section class="bloque" id="sistema">
+    <div class="bloque-cab">
+      <h2>Sistema visual</h2>
+      <p>Azules de la UG como base, un oro reservado para lo que pide atención (el paso actual y «hoy») y un ámbar solo para advertencias. Archivo para todo el texto; la monoespaciada solo para códigos de materia y datos.</p>
+    </div>
+    <div class="sistema">
+      <div class="caja colores"><div class="pest">Colores y su trabajo</div><div class="cont">
+        <div class="muestras">
+          <div class="muestra"><i style="background:#0B2A5B"></i><div><b>Marino</b><code>#0B2A5B</code><br>Riel, bandas, lo oficial</div></div>
+          <div class="muestra"><i style="background:#1D4FA3"></i><div><b>Azul acción</b><code>#1D4FA3</code><br>Botones, lo estimado</div></div>
+          <div class="muestra"><i style="background:#E9EFF8"></i><div><b>Cielo</b><code>#E9EFF8</code><br>Fondo, temas de unidad</div></div>
+          <div class="muestra"><i style="background:#FFFFFF;border:1px solid #C9D6EA"></i><div><b>Laminado</b><code>#FFFFFF</code><br>Carnets y módulos</div></div>
+          <div class="muestra"><i style="background:#F2B705"></i><div><b>Oro</b><code>#F2B705</code><br>Paso actual y «hoy»</div></div>
+          <div class="muestra"><i style="background:#FFF6DB;border-bottom:1px solid #E2BE4E"></i><div><b>Ámbar</b><code>#FFF6DB</code><br>Fechas para revisar</div></div>
+          <div class="muestra"><i style="background:#B3261E"></i><div><b>Error</b><code>#B3261E</code><br>Archivo ilegible</div></div>
+          <div class="muestra"><i style="background:#1E6B45"></i><div><b>Correcto</b><code>#1E6B45</code><br>Archivo leído</div></div>
+        </div>
+      </div></div>
+      <div class="caja tipos"><div class="pest">Tipografía</div><div class="cont">
+        <div class="esp-1">23 de noviembre</div>
+        <div class="esp-2">Revisa tu semestre antes de descargar</div>
+        <p class="esp-3">Las fechas salen del calendario académico. Los temas, de las unidades de cada sílabo.</p>
+        <div class="esp-4">0311313 · SEM 3 · 48 H ACD</div>
+        <p class="esp-nota">Archivo 400–800 · JetBrains Mono 500–700, solo para datos</p>
+      </div></div>
+      <div class="caja comp"><div class="pest">Componentes</div><div class="cont">
+        <div class="comps">
+          <div><h3>Botones</h3><div class="fila">
+            <a class="btn btn-p" href="#revisar"><svg class="i"><use href="#i-bajar"/></svg>Descargar .ics</a>
+            <a class="btn btn-s" href="#subir">Agregar sílabo</a>
+            <span class="btn btn-d" aria-disabled="true">Generar vista previa</span>
+          </div></div>
+          <div><h3>Eventos</h3><div style="display:grid;gap:8px">
+            <div class="ev of"><code>UG</code>Último día de clases del primer parcial</div>
+            <div class="ev es"><code>0311313 · U3</code>Inicia Unidad 3: Árboles (estimado)</div>
+            <div class="ev te"><code>0311313</code>Algoritmos de ordenamiento</div>
+          </div></div>
+          <div><h3>Carnet de materia</h3>
+            <article class="carnet"><div class="banda">0311313 <span>SEM 3</span></div><div class="cuerpo"><div class="t">Estructura de Datos</div><div class="datos"><span>48 h ACD</span><span>4 unidades</span></div><div class="horas" title="Horas por unidad: 4, 12, 18, 14"><i style="flex:4"></i><i style="flex:12"></i><i style="flex:18"></i><i style="flex:14"></i></div></div></article>
+          </div>
+          <div><h3>Advertencia</h3>
+            <div class="aviso"><svg class="i"><use href="#i-alerta"/></svg><div><b>Fecha para revisar</b>«Viernes 9 de octubre de 2025» está fuera del periodo. Sugerimos 09/10/2026.</div></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- PORTADA -->
+  <section class="bloque" id="portada">
+    <div class="bloque-cab">
+      <h2>Portada pública</h2>
+      <div><p>Quien llega sin cuenta entiende la herramienta con un ejemplo real antes de registrarse.</p>
+      <ul><li>La semana de ejemplo usa los mismos eventos que verá en su vista previa.</li><li>Los carnets muestran de dónde sale cada dato.</li><li>El pie aclara que es un proyecto estudiantil.</li></ul></div>
+    </div>
+    <div class="marco" role="img" aria-label="Pantalla de portada pública" data-ancho="1280" data-alto="800"><div class="lienzo" inert aria-hidden="true">
+      <div style="width:1280px;height:800px;background:var(--cielo);display:flex;flex-direction:column;overflow:hidden">
+        <div style="background:var(--marino);color:#fff;height:62px;display:flex;align-items:center;padding:0 40px;gap:28px;flex:none">
+          <div style="font:800 21px var(--sans);letter-spacing:-.02em">cronogramas</div>
+          <div style="margin-left:auto;display:flex;gap:10px;align-items:center"><span style="color:#D6E1F4;font-weight:600;padding:8px 12px">Iniciar sesión</span><span class="btn btn-p" style="background:#fff;color:var(--marino);padding:9px 16px">Crear cuenta</span></div>
+        </div>
+        <div style="flex:1;display:grid;grid-template-columns:440px 1fr;gap:44px;padding:48px 40px 28px;min-height:0">
+          <div style="display:flex;flex-direction:column;gap:22px">
+            <div class="tt" style="font:800 54px/1.02 var(--sans);letter-spacing:-.04em;color:var(--marino)">Tu semestre entero, en tu calendario</div>
+            <p style="font-size:18px;color:var(--suave);max-width:44ch">Sube el calendario académico y los sílabos de tus materias. Te devolvemos un archivo para Google Calendar, Outlook o tu teléfono con exámenes, unidades y repasos.</p>
+            <div style="display:flex;gap:12px"><span class="btn btn-p btn-g">Crear cuenta gratis</span><span class="btn btn-s btn-g">Ya tengo cuenta</span></div>
+            <ol class="pasos" style="margin-top:14px;max-width:420px">
+              <li style="color:var(--tinta);padding:6px 0"><b style="border-color:var(--azul);color:var(--azul)">1</b>Sube el calendario académico del periodo</li>
+              <li style="color:var(--tinta);padding:6px 0"><b style="border-color:var(--azul);color:var(--azul)">2</b>Agrega un sílabo por materia</li>
+              <li style="color:var(--tinta);padding:6px 0"><b style="border-color:var(--azul);color:var(--azul)">3</b>Revisa cada fecha y descarga el .ics</li>
+            </ol>
+          </div>
+          <div style="display:grid;gap:18px;align-content:start">
+            <div class="mod">
+              <div class="pest">Semana de ejemplo · 23 al 27 de noviembre de 2026 <em>Datos de ejemplo, CII 2026-2027</em></div>
+              <div class="semana" style="grid-template-columns:repeat(5,1fr)">
+                <div class="dia hoy" style="min-height:200px"><div class="num">23<small>Lunes</small></div><div class="ev ex"><code>REPASO</code>Repasar Estructura de Datos para el primer parcial</div><div class="ev te"><code>0311313</code>Algoritmos de búsqueda</div></div>
+                <div class="dia"><div class="num">24<small>Martes</small></div><div class="ev es"><code>0311911 · U2</code>Inicia Unidad 2: Control de versiones</div></div>
+                <div class="dia"><div class="num">25<small>Miérc.</small></div><div class="ev te"><code>0311611</code>Pruebas unitarias</div></div>
+                <div class="dia"><div class="num">26<small>Jueves</small></div><div class="ev es"><code>0311313 · U3</code>Inicia Unidad 3: Árboles</div></div>
+                <div class="dia"><div class="num">27<small>Viernes</small></div><div class="ev of"><code>UG</code>Último día de clases del primer parcial</div></div>
+              </div>
+              <div style="padding:10px 14px;border-top:1px solid var(--linea)" class="leyenda"><span><i style="background:var(--marino)"></i>Del calendario UG</span><span><i style="border:2px dashed var(--azul)"></i>Estimado por horas</span></div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start">
+              <article class="carnet" style="transform:rotate(-2deg)"><div class="banda">0311313 <span>SEM 3</span></div><div class="cuerpo"><div class="t">Estructura de Datos</div><div class="datos"><span>48 h ACD</span><span>4 unidades</span></div><div class="horas"><i style="flex:4"></i><i style="flex:12"></i><i style="flex:18"></i><i style="flex:14"></i></div></div></article>
+              <article class="carnet" style="transform:rotate(1.5deg)"><div class="banda">0311611 <span>SEM 6</span></div><div class="cuerpo"><div class="t">Construcción de Software</div><div class="datos"><span>48 h ACD</span><span>3 unidades</span></div><div class="horas"><i style="flex:27"></i><i style="flex:11"></i><i style="flex:10"></i></div></div></article>
+              <article class="carnet" style="transform:rotate(-1deg)"><div class="banda">0311911 <span>SEM 9</span></div><div class="cuerpo"><div class="t">Gestión de la Configuración del Software</div><div class="datos"><span>48 h ACD</span><span>3 unidades</span></div><div class="horas"><i style="flex:10"></i><i style="flex:20"></i><i style="flex:18"></i></div></div></article>
+              <p style="font-size:13px;color:var(--suave);padding:0 4px;grid-column:1/-1">La barra de cada carnet reparte el semestre según las horas ACD de sus unidades.</p>
+            </div>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--linea);padding:14px 40px;font-size:13px;color:var(--suave);background:#fff;flex:none">Proyecto estudiantil para la Universidad de Guayaquil. No es un servicio oficial de la universidad.</div>
+      </div>
+    </div></div>
+    <p class="desliza-nota">Desliza la pantalla hacia los lados para verla completa.</p>
+  </section>
+
+  <!-- INGRESAR -->
+  <section class="bloque" id="ingresar">
+    <div class="bloque-cab">
+      <h2>Iniciar sesión y crear cuenta</h2>
+      <div><p>Formulario estándar, sin sorpresas. El panel azul recuerda para qué sirve la cuenta.</p>
+      <ul><li>El error nombra el problema y la salida.</li><li>Crear cuenta usa el mismo diseño con los campos de registro.</li></ul></div>
+    </div>
+    <div class="marco" role="img" aria-label="Pantalla de inicio de sesión con un error de contraseña" data-ancho="1280" data-alto="800"><div class="lienzo" inert aria-hidden="true">
+      <div style="width:1280px;height:800px;background:var(--cielo);display:grid;place-items:center">
+        <div style="width:920px;display:grid;grid-template-columns:400px 1fr;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--sombra);border:1px solid var(--linea)">
+          <div style="background:var(--marino);color:#fff;padding:36px 32px;display:flex;flex-direction:column;gap:20px">
+            <div style="font:800 21px var(--sans)">cronogramas</div>
+            <p style="font:700 26px/1.2 var(--sans);letter-spacing:-.02em">Entra para armar tu calendario del semestre</p>
+            <ul style="margin:0;padding:0;list-style:none;display:grid;gap:10px;color:#D6E1F4;font-size:15px">
+              <li style="display:flex;gap:10px"><svg class="i" style="color:#AFC3E6"><use href="#i-ok"/></svg>Exámenes y feriados del calendario UG</li>
+              <li style="display:flex;gap:10px"><svg class="i" style="color:#AFC3E6"><use href="#i-ok"/></svg>Unidades estimadas de cada sílabo</li>
+              <li style="display:flex;gap:10px"><svg class="i" style="color:#AFC3E6"><use href="#i-ok"/></svg>Repasos antes de cada parcial</li>
+            </ul>
+            <article class="carnet" style="margin-top:auto;color:var(--tinta);box-shadow:none"><div class="banda">0311611 <span>SEM 6</span></div><div class="cuerpo"><div class="t">Construcción de Software</div><div class="datos"><span>48 h ACD</span><span>3 unidades</span></div><div class="horas"><i style="flex:27"></i><i style="flex:11"></i><i style="flex:10"></i></div></div></article>
+          </div>
+          <form style="padding:40px 44px;display:flex;flex-direction:column;gap:18px" onsubmit="return false">
+            <div style="display:flex;background:var(--cielo);border-radius:9px;padding:4px;font-weight:700;font-size:14.5px">
+              <span style="flex:1;text-align:center;padding:9px;background:#fff;border-radius:7px;color:var(--marino);box-shadow:var(--sombra)">Iniciar sesión</span>
+              <span style="flex:1;text-align:center;padding:9px;color:var(--suave)">Crear cuenta</span>
+            </div>
+            <div style="font:800 26px var(--sans);letter-spacing:-.02em;color:var(--marino);margin-top:6px">Bienvenido de nuevo</div>
+            <div class="aviso" style="background:var(--error-fondo);border-color:#F0B4AE;color:#5A1410"><svg class="i" style="color:var(--error)"><use href="#i-alerta"/></svg><div>El usuario o la contraseña no coinciden. Revisa mayúsculas o crea una cuenta si aún no tienes.</div></div>
+            <div class="campo"><label for="u1">Nombre de usuario</label><input id="u1" value="maria.c"></div>
+            <div class="campo error"><label for="p1">Contraseña</label><input id="p1" type="password" value="contrasena"><p class="ayuda">Contraseña incorrecta</p></div>
+            <button class="btn btn-p btn-g" type="submit">Iniciar sesión</button>
+            <p style="font-size:14px;color:var(--suave);text-align:center">¿No tienes cuenta? <a href="#ingresar">Crear cuenta</a></p>
+          </form>
+        </div>
+      </div>
+    </div></div>
+    <p class="desliza-nota">Desliza la pantalla hacia los lados para verla completa.</p>
+  </section>
+
+  <!-- SUBIR -->
+  <section class="bloque" id="subir">
+    <div class="bloque-cab">
+      <h2>Subir documentos</h2>
+      <div><p>Paso 1 de 3. Cada sílabo se convierte en carnet apenas se lee, así el estudiante confirma que se reconoció la materia correcta.</p>
+      <ul><li>Un sílabo ilegible no bloquea a los demás: se marca y se omite.</li><li>El botón dice qué pasa después: ver la vista previa, no descargar.</li></ul></div>
+    </div>
+    <div class="marco" role="img" aria-label="Pantalla para subir el calendario académico y los sílabos" data-ancho="1280" data-alto="800"><div class="lienzo" inert aria-hidden="true">
+      <div class="app">
+        <aside class="riel">
+          <div class="m">cronogramas<small>Proyecto estudiantil · UG</small></div>
+          <ol class="pasos"><li class="activo"><b>1</b>Subir PDF</li><li><b>2</b>Revisar</li><li><b>3</b>Descargar .ics</li></ol>
+          <div class="pie">Nada llega a tu calendario hasta que lo descargues.</div>
+          <div class="user"><i>MC</i>maria.c</div>
+        </aside>
+        <div class="area">
+          <div class="cab"><div><div class="tt">Sube tus documentos</div><p>El calendario académico del periodo y un sílabo por materia, en PDF.</p></div></div>
+          <div style="display:grid;grid-template-columns:1fr 330px;gap:18px;min-height:0;flex:1">
+            <div style="display:flex;flex-direction:column;gap:16px;min-height:0">
+              <div class="mod">
+                <div class="pest"><svg class="i"><use href="#i-cal"/></svg>Calendario académico <em>1 archivo</em></div>
+                <div style="padding:14px;display:flex;align-items:center;gap:14px">
+                  <div style="width:44px;height:52px;border-radius:6px;background:var(--cielo);display:grid;place-items:center;color:var(--marino)"><svg class="i" style="width:24px;height:24px"><use href="#i-pdf"/></svg></div>
+                  <div style="flex:1"><b>ug-cii-2026-2027.pdf</b><p style="font-size:13.5px;color:var(--suave)">2 páginas · Periodo CII 2026-2027</p></div>
+                  <span class="estado ok" style="display:flex;gap:6px;font-weight:700;font-size:14px"><svg class="i"><use href="#i-ok"/></svg>29 fechas encontradas</span>
+                  <span class="btn btn-s" style="padding:8px 12px;font-size:14px">Cambiar</span>
+                </div>
+              </div>
+              <div style="flex:1">
+                <div style="display:flex;align-items:center;gap:10px;font:700 14px var(--sans);color:var(--marino);margin:2px 0 10px"><svg class="i"><use href="#i-pdf"/></svg>Sílabos <span style="margin-left:auto;font-weight:500;color:var(--suave)">3 leídos · 1 con problema</span></div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-content:start">
+                  <article class="carnet"><div class="banda">0311313 <span>SEM 3</span></div><div class="cuerpo"><div class="t">Estructura de Datos</div><div class="datos"><span>48 h ACD</span><span>4 unidades</span></div><div class="horas"><i style="flex:4"></i><i style="flex:12"></i><i style="flex:18"></i><i style="flex:14"></i></div><div class="estado ok"><svg class="i" style="width:16px;height:16px"><use href="#i-ok"/></svg>Leído · 14 temas</div></div></article>
+                  <article class="carnet"><div class="banda">0311611 <span>SEM 6</span></div><div class="cuerpo"><div class="t">Construcción de Software</div><div class="datos"><span>48 h ACD</span><span>3 unidades</span></div><div class="horas"><i style="flex:27"></i><i style="flex:11"></i><i style="flex:10"></i></div><div class="estado ok"><svg class="i" style="width:16px;height:16px"><use href="#i-ok"/></svg>Leído · 11 temas</div></div></article>
+                  <article class="carnet"><div class="banda">0311911 <span>SEM 9</span></div><div class="cuerpo"><div class="t">Gestión de la Configuración del Software</div><div class="datos"><span>48 h ACD</span><span>3 unidades</span></div><div class="horas"><i style="flex:10"></i><i style="flex:20"></i><i style="flex:18"></i></div><div class="estado ok"><svg class="i" style="width:16px;height:16px"><use href="#i-ok"/></svg>Leído · 12 temas</div></div></article>
+                  <article class="carnet mal"><div class="banda">SIN CÓDIGO <span style="color:#fff">?</span></div><div class="cuerpo"><div class="t">horario-escaneado.pdf</div><div class="datos"><span>No parece un sílabo</span></div><div class="estado err"><svg class="i" style="width:16px;height:16px"><use href="#i-alerta"/></svg>No encontré unidades; se omitirá</div></div></article>
+                  <div style="border:2px dashed var(--azul-claro);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--azul);font-weight:700;min-height:132px;grid-column:span 2;background:var(--cielo-2)"><svg class="i" style="width:26px;height:26px"><use href="#i-subir"/></svg>Arrastra más sílabos aquí o elige archivos<span style="font-weight:500;font-size:13px;color:var(--suave)">PDF, uno por materia</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="lado">
+              <div class="mod"><div class="pest">Recordatorio de repaso</div>
+                <div style="padding:14px;display:grid;gap:10px">
+                  <div class="campo"><label for="r1">Avisarme antes de cada semana de exámenes</label><select id="r1"><option>7 días antes</option><option>3 días antes</option><option>14 días antes</option></select><p class="ayuda">El aviso incluye los temas de las unidades que entran.</p></div>
+                </div>
+              </div>
+              <div class="mod"><div class="pest">Lo que vas a revisar</div>
+                <ul style="margin:0;padding:12px 14px 14px 32px;font-size:14px;color:var(--suave);display:grid;gap:6px">
+                  <li>Exámenes, feriados y fin de periodo del calendario UG</li><li>Inicio estimado de cada unidad</li><li>Repasos con la lista de temas</li></ul>
+              </div>
+              <span class="btn btn-p btn-g" style="margin-top:auto">Generar vista previa</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <p class="desliza-nota">Desliza la pantalla hacia los lados para verla completa.</p>
+  </section>
+
+  <!-- REVISAR -->
+  <section class="bloque" id="revisar">
+    <div class="bloque-cab">
+      <h2>Revisar y descargar</h2>
+      <div><p>Paso 2 de 3, la pantalla central. Dos semanas a la vista, la semana de exámenes en una franja propia y los carnets a la derecha como índice de materias.</p>
+      <ul><li>Una fecha dudosa no entra al .ics hasta que el estudiante la confirme.</li><li>Pestañas Semana, Mes y Lista para quien prefiere otra vista.</li></ul></div>
+    </div>
+    <div class="marco" role="img" aria-label="Pantalla para revisar el semestre y descargar el .ics" data-ancho="1280" data-alto="800"><div class="lienzo" inert aria-hidden="true">
+      <div class="app">
+        <aside class="riel">
+          <div class="m">cronogramas<small>Proyecto estudiantil · UG</small></div>
+          <ol class="pasos"><li class="hecho"><b>1</b>Subir PDF</li><li class="activo"><b>2</b>Revisar</li><li><b>3</b>Descargar .ics</li></ol>
+          <div class="pie">CII 2026-2027<br>3 sílabos · 29 fechas<br>64 eventos en tu .ics</div>
+          <div class="user"><i>MC</i>maria.c</div>
+        </aside>
+        <div class="area">
+          <div class="cab">
+            <div><div class="tt">Revisa tu semestre</div><p>Sólido: calendario académico. Punteado: estimado por horas del sílabo.</p></div>
+            <div class="tabs"><span class="on">Semana</span><span>Mes</span><span>Lista</span></div>
+            <span class="btn btn-p"><svg class="i"><use href="#i-bajar"/></svg>Descargar .ics</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 300px;gap:18px;min-height:0;flex:1">
+            <div class="mod">
+              <div class="pest">Semana 7 · 23 al 28 de noviembre de 2026 <em>Hoy: lunes 23</em></div>
+              <div class="semana estira">
+                <div class="dia hoy" style="min-height:0"><div class="num">23<small><span class="hoy-tag">HOY</span>Lunes</small></div><div class="ev ex"><code>REPASO</code>Repasar Estructura de Datos para el primer parcial</div><div class="ev te"><code>0311313</code>Algoritmos de búsqueda</div></div>
+                <div class="dia"><div class="num">24<small>Martes</small></div><div class="ev es"><code>0311911 · U2</code>Inicia Unidad 2: Control de versiones</div></div>
+                <div class="dia"><div class="num">25<small>Miércoles</small></div><div class="ev te"><code>0311611</code>Pruebas unitarias</div></div>
+                <div class="dia"><div class="num">26<small>Jueves</small></div><div class="ev es"><code>0311313 · U3</code>Inicia Unidad 3: Árboles</div></div>
+                <div class="dia"><div class="num">27<small>Viernes</small></div><div class="ev of"><code>UG</code>Último día de clases del primer parcial</div></div>
+                <div class="dia"><div class="num">28<small>Sábado</small></div><p class="libre">Libre</p></div>
+              </div>
+              <div class="pest">Semana 8 · 30 de noviembre al 5 de diciembre <em>Exámenes del primer parcial</em></div>
+              <div class="semana alto estira">
+                <div class="dia"><div class="num">30<small>Lunes</small></div></div>
+                <div class="dia"><div class="num">1<small>Martes</small></div></div>
+                <div class="dia"><div class="num">2<small>Miércoles</small></div></div>
+                <div class="dia"><div class="num">3<small>Jueves</small></div></div>
+                <div class="dia"><div class="num">4<small>Viernes</small></div></div>
+                <div class="dia"><div class="num">5<small>Sábado</small></div><p class="libre">Recuperación aparte</p></div>
+                <div class="franja-ex"><code>EXÁMENES</code>Primer parcial · entran U1–U3 de Estructura de Datos, U1 de Construcción de Software, U1–U2 de Gestión de la Configuración</div>
+              </div>
+              <div class="leyenda" style="padding:10px 14px;border-top:1px solid var(--linea);margin-top:auto"><span><i style="background:var(--marino)"></i>Calendario UG</span><span><i style="border:2px dashed var(--azul)"></i>Estimado por horas ACD</span><span><i style="background:var(--cielo)"></i>Tema de la unidad</span><span><i style="background:var(--oro)"></i>Hoy</span></div>
+            </div>
+            <div class="lado">
+              <div class="aviso"><svg class="i"><use href="#i-alerta"/></svg><div><b>1 fecha para revisar</b>El calendario dice «Viernes 9 de octubre de 2025». Sugerimos 09/10/2026.<div style="display:flex;gap:8px;margin-top:8px"><span class="btn btn-p" style="padding:6px 10px;font-size:13px">Usar 09/10/2026</span><span class="btn btn-s" style="padding:6px 10px;font-size:13px">Omitir</span></div></div></div>
+              <article class="carnet"><div class="banda">0311313 <span>SEM 3</span></div><div class="cuerpo"><div class="t">Estructura de Datos</div><div class="datos"><span>48 h ACD</span><span>4 unidades</span></div><div class="horas"><i style="flex:4"></i><i style="flex:12"></i><i style="flex:18"></i><i style="flex:14"></i></div></div></article>
+              <article class="carnet"><div class="banda">0311611 <span>SEM 6</span></div><div class="cuerpo"><div class="t">Construcción de Software</div><div class="datos"><span>48 h ACD</span><span>3 unidades</span></div><div class="horas"><i style="flex:27"></i><i style="flex:11"></i><i style="flex:10"></i></div></div></article>
+              <article class="carnet"><div class="banda">0311911 <span>SEM 9</span></div><div class="cuerpo"><div class="t">Gestión de la Configuración del Software</div><div class="datos"><span>48 h ACD</span><span>3 unidades</span></div><div class="horas"><i style="flex:10"></i><i style="flex:20"></i><i style="flex:18"></i></div></div></article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <p class="desliza-nota">Desliza la pantalla hacia los lados para verla completa.</p>
+  </section>
+
+  <!-- CELULAR -->
+  <section class="bloque" id="celular">
+    <div class="bloque-cab">
+      <h2>En el celular</h2>
+      <div><p>Muchos estudiantes lo harán desde el teléfono. El riel se convierte en una barra de pasos arriba, la semana en una agenda por día y el botón principal queda fijo abajo.</p></div>
+    </div>
+    <div class="telefonos">
+      <figure class="telefono" style="margin:0"><div class="marco" role="img" aria-label="Portada en el celular" data-ancho="390" data-alto="844"><div class="lienzo" inert aria-hidden="true">
+        <div style="width:390px;height:844px;background:var(--cielo);display:flex;flex-direction:column">
+          <div style="background:var(--marino);color:#fff;padding:16px 18px;display:flex;align-items:center"><b style="font:800 18px var(--sans)">cronogramas</b><span style="margin-left:auto;font-weight:600;font-size:14px;color:#D6E1F4">Iniciar sesión</span></div>
+          <div style="padding:26px 20px;display:flex;flex-direction:column;gap:16px">
+            <div class="tt" style="font:800 34px/1.05 var(--sans);letter-spacing:-.035em;color:var(--marino)">Tu semestre entero, en tu calendario</div>
+            <p style="color:var(--suave);font-size:16px">Sube el calendario académico y tus sílabos. Te devolvemos un archivo para tu teléfono con exámenes, unidades y repasos.</p>
+            <span class="btn btn-p btn-g">Crear cuenta gratis</span>
+            <div class="mod"><div class="pest">Ejemplo · lunes 23 de noviembre</div><div style="padding:12px;display:grid;gap:8px"><div class="ev ex"><code>REPASO</code>Repasar Estructura de Datos para el primer parcial</div><div class="ev es"><code>0311313 · U3</code>Inicia Unidad 3: Árboles (jueves 26)</div></div></div>
+            <article class="carnet" style="transform:rotate(-1.5deg)"><div class="banda">0311313 <span>SEM 3</span></div><div class="cuerpo"><div class="t">Estructura de Datos</div><div class="datos"><span>48 h ACD</span><span>4 unidades</span></div><div class="horas"><i style="flex:4"></i><i style="flex:12"></i><i style="flex:18"></i><i style="flex:14"></i></div></div></article>
+          </div>
+        </div>
+      </div></div><figcaption>Portada</figcaption></figure>
+
+      <figure class="telefono" style="margin:0"><div class="marco" role="img" aria-label="Subir documentos en el celular" data-ancho="390" data-alto="844"><div class="lienzo" inert aria-hidden="true">
+        <div style="width:390px;height:844px;background:var(--cielo);display:flex;flex-direction:column">
+          <div style="background:var(--marino);color:#fff;padding:14px 18px"><b style="font:800 17px var(--sans)">Sube tus documentos</b><div style="display:flex;gap:6px;margin-top:10px"><i style="flex:1;height:5px;border-radius:3px;background:var(--oro)"></i><i style="flex:1;height:5px;border-radius:3px;background:#29487F"></i><i style="flex:1;height:5px;border-radius:3px;background:#29487F"></i></div><p style="font-size:12.5px;color:#AFC3E6;margin-top:6px">Paso 1 de 3</p></div>
+          <div style="padding:16px;display:flex;flex-direction:column;gap:12px;flex:1">
+            <div class="mod"><div class="pest">Calendario académico</div><div style="padding:12px;display:flex;gap:10px;align-items:center"><svg class="i" style="width:24px;height:24px;color:var(--marino)"><use href="#i-pdf"/></svg><div style="flex:1;font-size:14px"><b>ug-cii-2026-2027.pdf</b><p class="ok" style="font-size:13px;font-weight:600">29 fechas encontradas</p></div></div></div>
+            <article class="carnet"><div class="banda">0311313 <span>SEM 3</span></div><div class="cuerpo"><div class="t">Estructura de Datos</div><div class="estado ok"><svg class="i" style="width:16px;height:16px"><use href="#i-ok"/></svg>Leído · 4 unidades</div></div></article>
+            <article class="carnet"><div class="banda">0311611 <span>SEM 6</span></div><div class="cuerpo"><div class="t">Construcción de Software</div><div class="estado ok"><svg class="i" style="width:16px;height:16px"><use href="#i-ok"/></svg>Leído · 3 unidades</div></div></article>
+            <article class="carnet mal"><div class="banda">SIN CÓDIGO <span style="color:#fff">?</span></div><div class="cuerpo"><div class="t">horario-escaneado.pdf</div><div class="estado err"><svg class="i" style="width:16px;height:16px"><use href="#i-alerta"/></svg>No parece un sílabo; se omitirá</div></div></article>
+            <div style="border:2px dashed var(--azul-claro);border-radius:12px;padding:16px;text-align:center;color:var(--azul);font-weight:700;background:var(--cielo-2)">Agregar sílabo</div>
+          </div>
+          <div style="padding:14px 16px;background:#fff;border-top:1px solid var(--linea)"><span class="btn btn-p btn-g" style="width:100%">Generar vista previa</span></div>
+        </div>
+      </div></div><figcaption>Subir</figcaption></figure>
+
+      <figure class="telefono" style="margin:0"><div class="marco" role="img" aria-label="Revisar el semestre en el celular" data-ancho="390" data-alto="844"><div class="lienzo" inert aria-hidden="true">
+        <div style="width:390px;height:844px;background:var(--cielo);display:flex;flex-direction:column">
+          <div style="background:var(--marino);color:#fff;padding:14px 18px"><b style="font:800 17px var(--sans)">Revisa tu semestre</b><div style="display:flex;gap:6px;margin-top:10px"><i style="flex:1;height:5px;border-radius:3px;background:#6F8FC6"></i><i style="flex:1;height:5px;border-radius:3px;background:var(--oro)"></i><i style="flex:1;height:5px;border-radius:3px;background:#29487F"></i></div><p style="font-size:12.5px;color:#AFC3E6;margin-top:6px">Paso 2 de 3 · 64 eventos</p></div>
+          <div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;flex:1;overflow:hidden">
+            <div class="aviso"><svg class="i"><use href="#i-alerta"/></svg><div><b>1 fecha para revisar</b>«9 de octubre de 2025» está fuera del periodo.</div></div>
+            <div class="mod">
+              <div class="pest">Lunes 23 de noviembre <em><span class="hoy-tag" style="font-style:normal">HOY</span></em></div>
+              <div style="padding:10px;display:grid;gap:8px"><div class="ev ex"><code>REPASO</code>Repasar Estructura de Datos para el primer parcial</div><div class="ev te"><code>0311313</code>Algoritmos de búsqueda</div></div>
+              <div class="pest" style="border-top:1px solid var(--linea)">Martes 24</div>
+              <div style="padding:10px"><div class="ev es"><code>0311911 · U2</code>Inicia Unidad 2: Control de versiones</div></div>
+              <div class="pest" style="border-top:1px solid var(--linea)">Jueves 26</div>
+              <div style="padding:10px"><div class="ev es"><code>0311313 · U3</code>Inicia Unidad 3: Árboles</div></div>
+              <div class="pest" style="border-top:1px solid var(--linea)">Viernes 27</div>
+              <div style="padding:10px"><div class="ev of"><code>UG</code>Último día de clases del primer parcial</div></div>
+            </div>
+          </div>
+          <div style="padding:14px 16px;background:#fff;border-top:1px solid var(--linea)"><span class="btn btn-p btn-g" style="width:100%"><svg class="i"><use href="#i-bajar"/></svg>Descargar .ics</span></div>
+        </div>
+      </div></div><figcaption>Revisar</figcaption></figure>
+    </div>
+  </section>
+</main>
+
+<script>
+function ajustarMarcos(){
+  document.querySelectorAll('.marco').forEach(function(m){
+    var w=+m.dataset.ancho,h=+m.dataset.alto,e=m.clientWidth/w,piso=w>1000?0.55:0;
+    var s=m.querySelector('.sizer');
+    if(e<piso){e=piso;m.classList.add('desliza');if(!s){s=document.createElement('div');s.className='sizer';m.appendChild(s)}s.style.width=(w*e)+'px';}
+    else{m.classList.remove('desliza');if(s)s.remove();}
+    m.style.height=(h*e)+'px';
+    m.firstElementChild.style.transform='scale('+e+')';
+    var n=m.nextElementSibling;if(n&&n.classList.contains('desliza-nota'))n.style.display=m.classList.contains('desliza')?'block':'none';
+  });
+}
+addEventListener('resize',ajustarMarcos);ajustarMarcos();
+</script>
+</body>
+</html>
